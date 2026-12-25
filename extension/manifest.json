@@ -1,0 +1,33 @@
+{
+  "manifest_version": 2,
+  "name": "Grok Browser Agent",
+  "version": "0.1.0",
+  "description": "Gives an AI agent controlled access to the browser for form filling and task automation.",
+  "permissions": [
+    "activeTab",
+    "tabs",
+    "storage",
+    "webRequest"
+  ],
+  "browser_action": {
+    "default_title": "Grok Browser Agent",
+    "default_popup": "popup/popup.html"
+  },
+  "background": {
+    "scripts": ["background/background.js"],
+    "persistent": false
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "applications": {
+    "gecko": {
+      "id": "grok-browser-agent@example.com",
+      "strict_min_version": "109.0"
+    }
+  }
+}
