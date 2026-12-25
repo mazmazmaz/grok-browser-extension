@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { width: 280px; font-family: system-ui, sans-serif; padding: 12px; }
+    button { width: 100%; padding: 8px; margin: 6px 0; }
+    pre { font-size: 11px; max-height: 200px; overflow: auto; background: #f4f4f4; padding: 8px; }
+  </style>
+</head>
+<body>
+  <h3>Grok Browser Agent</h3>
+  <p>Status: <span id="status">Ready</span></p>
+  <button id="observeBtn">Observe Current Page</button>
+  <button id="testClickBtn" disabled>Test Click (coming)</button>
+  <pre id="output">Observation will appear here...</pre>
+  <script src="popup.js"></script>
+</body>
+</html>
