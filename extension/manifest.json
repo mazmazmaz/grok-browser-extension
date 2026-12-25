@@ -1,13 +1,15 @@
 {
   "manifest_version": 2,
   "name": "Grok Browser Agent",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Gives an AI agent controlled access to the browser for form filling and task automation.",
   "permissions": [
     "activeTab",
     "tabs",
     "storage",
-    "webRequest"
+    "webRequest",
+    "notifications",
+    "<all_urls>"
   ],
   "browser_action": {
     "default_title": "Grok Browser Agent",

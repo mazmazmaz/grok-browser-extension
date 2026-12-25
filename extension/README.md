@@ -7,16 +7,21 @@
 3. Click "Load Temporary Add-on"
 4. Select `extension/manifest.json`
 
-## Current Capabilities
+## Current Capabilities (v0.2)
 
-- Content script observes interactive elements with generated refs
-- Popup can request an observation of the active tab
-- Background routes messages
-- Basic action handlers (click, type, check, navigate) are implemented in content script
+- Content script with improved stable element refs (prefers id, name, aria-label)
+- Background connects as WebSocket **client** to `ws://127.0.0.1:8765`
+- Confirmation gate via browser notification for destructive actions
+- Screenshot capture (`browser.tabs.captureVisibleTab`)
+- Popup shows connection status and can observe / screenshot
 
-## Next
+## Agent Protocol
 
-- Wire real agent communication (WebSocket or native messaging)
-- Confirmation UI for destructive actions
-- Better element ref stability
-- Screenshot capture
+See [../docs/AGENT_PROTOCOL.md](../docs/AGENT_PROTOCOL.md)
+
+## Next Ideas
+
+- Native messaging host for tighter integration
+- Better accessibility tree serialization
+- Persistent element tracking across mutations
+- Multi-tab support

@@ -3,17 +3,20 @@
 <head>
   <meta charset="utf-8">
   <style>
-    body { width: 280px; font-family: system-ui, sans-serif; padding: 12px; }
-    button { width: 100%; padding: 8px; margin: 6px 0; }
-    pre { font-size: 11px; max-height: 200px; overflow: auto; background: #f4f4f4; padding: 8px; }
+    body { width: 300px; font-family: system-ui, sans-serif; padding: 12px; font-size: 13px; }
+    button { width: 100%; padding: 8px; margin: 4px 0; cursor: pointer; }
+    pre { font-size: 11px; max-height: 180px; overflow: auto; background: #f5f5f5; padding: 8px; border-radius: 4px; }
+    .status { font-weight: 600; }
+    .connected { color: #16a34a; }
+    .disconnected { color: #dc2626; }
   </style>
 </head>
 <body>
   <h3>Grok Browser Agent</h3>
-  <p>Status: <span id="status">Ready</span></p>
+  <p>Agent: <span id="wsStatus" class="status disconnected">Disconnected</span></p>
   <button id="observeBtn">Observe Current Page</button>
-  <button id="testClickBtn" disabled>Test Click (coming)</button>
-  <pre id="output">Observation will appear here...</pre>
+  <button id="screenshotBtn">Capture Screenshot</button>
+  <pre id="output">Ready. Connect an agent to ws://127.0.0.1:8765</pre>
   <script src="popup.js"></script>
 </body>
 </html>

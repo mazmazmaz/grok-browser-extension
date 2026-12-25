@@ -4,27 +4,37 @@
   'use strict';
 
   const AGENT_CURSOR_CLASS = 'grok-agent-cursor';
+  let elementMap = new Map(); // ref -> element
 
   function generateRef(el, index) {
+    // Prefer stable identifiers
+    if (el.id) return `id-${el.id}`;
+    const name = el.getAttribute('name');
+    if (name) return `name-${name}`;
+    const aria = el.getAttribute('aria-label');
+    if (aria) return `aria-${aria.slice(0, 30).replace(/\s+/g, '-').toLowerCase()}`;
     const role = el.getAttribute('role') || el.tagName.toLowerCase();
-    const name = (el.getAttribute('aria-label') || el.textContent || el.value || '').trim().slice(0, 40);
-    return `${role}-${name.replace(/\s+/g, '-').toLowerCase() || 'el'}-${index}`;
+    const text = (el.textContent || el.value || el.placeholder || '').trim().slice(0, 30);
+    return `${role}-${text.replace(/\s+/g, '-').toLowerCase() || 'el'}-${index}`;
   }
 
   function getInteractiveElements() {
-    const selectors = 'a, button, input, select, textarea, [role="button"], [role="checkbox"], [role="link"], [onclick]';
+    const selectors = 'a, button, input, select, textarea, [role="button"], [role="checkbox"], [role="link"], [role="radio"], [onclick]';
     const elements = Array.from(document.querySelectorAll(selectors))
       .filter(el => {
         const style = window.getComputedStyle(el);
-        return style.display !== 'none' && style.visibility !== 'hidden' && el.offsetWidth > 0;
+        return style.display !== 'none' && style.visibility !== 'hidden' && el.offsetParent !== null;
       });
 
+    elementMap.clear();
     return elements.map((el, i) => {
+      const ref = generateRef(el, i);
+      elementMap.set(ref, el);
       const rect = el.getBoundingClientRect();
       return {
-        ref: generateRef(el, i),
+        ref,
         role: el.getAttribute('role') || el.tagName.toLowerCase(),
-        name: (el.getAttribute('aria-label') || el.textContent || el.placeholder || el.value || '').trim().slice(0, 100),
+        name: (el.getAttribute('aria-label') || el.textContent || el.placeholder || el.value || el.name || '').trim().slice(0, 100),
         type: el.type || null,
         checked: el.checked || null,
         disabled: el.disabled || false,
@@ -50,27 +60,25 @@
       cursor.className = AGENT_CURSOR_CLASS;
       cursor.style.cssText = `
         position: fixed;
-        width: 20px;
-        height: 20px;
-        background: rgba(0, 120, 255, 0.7);
+        width: 16px;
+        height: 16px;
+        background: rgba(0, 120, 255, 0.8);
+        border: 2px solid white;
         border-radius: 50%;
         pointer-events: none;
         z-index: 2147483647;
         transform: translate(-50%, -50%);
-        transition: left 0.1s, top 0.1s;
+        box-shadow: 0 0 4px rgba(0,0,0,0.5);
       `;
       document.body.appendChild(cursor);
     }
     cursor.style.left = x + 'px';
     cursor.style.top = y + 'px';
+    setTimeout(() => cursor.remove(), 1500);
   }
 
   function findElementByRef(ref) {
-    const elements = document.querySelectorAll('a, button, input, select, textarea, [role="button"], [role="checkbox"]');
-    for (let i = 0; i < elements.length; i++) {
-      if (generateRef(elements[i], i) === ref) return elements[i];
-    }
-    return null;
+    return elementMap.get(ref) || null;
   }
 
   function executeAction(action) {
@@ -99,9 +107,10 @@
 
       case 'check':
         if (el && (el.type === 'checkbox' || el.getAttribute('role') === 'checkbox')) {
-          el.checked = true;
+          el.checked = !el.checked; // toggle or force true? use action.checked if present
+          if (action.checked !== undefined) el.checked = action.checked;
           el.dispatchEvent(new Event('change', { bubbles: true }));
-          return { success: true, message: 'Checked ' + ref };
+          return { success: true, message: 'Set checked on ' + ref };
         }
         return { success: false, error: 'Cannot check ' + ref };
 
@@ -120,7 +129,6 @@
     }
   }
 
-  // Listen for messages from background
   browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.command === 'execute') {
       const result = executeAction(message.action);
@@ -128,7 +136,7 @@
     } else if (message.command === 'observe') {
       sendResponse({ success: true, observation: observe() });
     }
-    return true; // keep channel open for async
+    return true;
   });
 
   console.log('[Grok Agent] Content script loaded');
