@@ -1,13 +1,12 @@
 {
   "manifest_version": 2,
   "name": "Grok Browser Agent",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Gives an AI agent controlled access to the browser for form filling and task automation.",
   "permissions": [
     "activeTab",
     "tabs",
     "storage",
-    "webRequest",
     "notifications",
     "<all_urls>"
   ],
@@ -26,7 +25,7 @@
       "run_at": "document_idle"
     }
   ],
-  "applications": {
+  "browser_specific_settings": {
     "gecko": {
       "id": "grok-browser-agent@example.com",
       "strict_min_version": "109.0"
